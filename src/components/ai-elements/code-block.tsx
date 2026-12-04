@@ -82,9 +82,10 @@ const LINE_NUMBER_CLASSES = cn(
   "before:content-[counter(line)]",
   "before:inline-block",
   "before:[counter-increment:line]",
-  "before:w-8",
-  "before:mr-4",
+  "before:w-[var(--line-number-width,2ch)]",
+  "before:mr-3",
   "before:text-right",
+  "before:tabular-nums",
   "before:text-muted-foreground/50",
   "before:font-mono",
   "before:select-none"
@@ -302,10 +303,21 @@ const CodeBlockBody = memo(
       [tokenized.tokens]
     );
 
+    const codeStyle = useMemo(
+      () =>
+        showLineNumbers
+          ? ({
+              "--line-number-width": `${Math.max(2, String(keyedLines.length).length)}ch`,
+            } as CSSProperties)
+          : undefined,
+      [showLineNumbers, keyedLines.length]
+    );
+
     return (
       <pre
         className={cn(
-          "dark:!bg-[var(--shiki-dark-bg)] dark:!text-[var(--shiki-dark)] m-0 p-4 text-sm",
+          "dark:!bg-[var(--shiki-dark-bg)] dark:!text-[var(--shiki-dark)] m-0 text-sm",
+          showLineNumbers ? "py-4 pr-4 pl-2" : "p-4",
           className
         )}
         style={preStyle}
@@ -315,6 +327,7 @@ const CodeBlockBody = memo(
             "font-mono text-sm",
             showLineNumbers && "[counter-increment:line_0] [counter-reset:line]"
           )}
+          style={codeStyle}
         >
           {keyedLines.map((keyedLine) => (
             <LineSpan
